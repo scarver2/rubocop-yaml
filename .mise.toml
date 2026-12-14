@@ -1,4 +1,4 @@
 # .mise.toml
 [tools]
-ruby = "4.0.6"
+ruby = "4.0.10"
 
