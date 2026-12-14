@@ -57,7 +57,9 @@ need() {
 }
 
 check_rubocop() { bin/rubocop; }
-check_bundler_audit() { bundle exec bundler-audit check --update; }
+# The subshell keeps _lib.sh's errexit setting out of this script's
+# per-check failure aggregation while reusing its mise-aware run_bundle.
+check_bundler_audit() { ( source bin/_lib.sh; run_bundle bundler-audit check --update ); }
 check_brakeman() { bundle exec brakeman --no-pager --quiet --exit-on-warn --exit-on-error; }
 
 check_semgrep() {

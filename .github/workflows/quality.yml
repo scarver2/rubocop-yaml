@@ -13,9 +13,11 @@ on:
 permissions:
   contents: read
 
+# Each master push must scan its own before..after range. Do not let a
+# subsequent push cancel an unscanned predecessor; PR runs may be superseded.
 concurrency:
-  group: quality-${{ github.ref }}
-  cancel-in-progress: true
+  group: quality-${{ github.event_name }}-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
