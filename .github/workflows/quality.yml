@@ -13,10 +13,11 @@ on:
 permissions:
   contents: read
 
-# Each master push must scan its own before..after range. Do not let a
-# subsequent push cancel an unscanned predecessor; PR runs may be superseded.
+# Distinct push events must never cancel/replace each other's before..after
+# scans, including when force-pushes revisit the same commit SHA.
+# PR runs may supersede previous checks for the same PR ref.
 concurrency:
-  group: quality-${{ github.event_name }}-${{ github.event_name == 'push' && github.sha || github.ref }}
+  group: quality-${{ github.event_name }}-${{ github.event_name == 'push' && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -56,6 +57,12 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/gitleaks"
           tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}/gitleaks" gitleaks
           echo "${RUNNER_TEMP}/gitleaks" >> "${GITHUB_PATH}"
+
+      - name: Verify invalid scan base fails closed
+        run: |
+          rc=0
+          CHECK_BASE=0000000000000000000000000000000000000000 bin/check || rc=$?
+          test "$rc" -eq 2
 
       - name: Run bin/check
         env:

@@ -30,7 +30,11 @@ done
 
 resolve_base() {
   local base=""
-  if [[ -n "${CHECK_BASE:-}" ]] && git rev-parse --verify --quiet "${CHECK_BASE}^{commit}" >/dev/null; then
+  if [[ -n "${CHECK_BASE:-}" ]]; then
+    if ! git rev-parse --verify --quiet "${CHECK_BASE}^{commit}" >/dev/null; then
+      echo "bin/check: supplied CHECK_BASE is unavailable; refusing a partial scan" >&2
+      return 2
+    fi
     base="$(git rev-parse "${CHECK_BASE}^{commit}")"
   else
     local default
@@ -46,7 +50,7 @@ resolve_base() {
 
 BASE=""
 if [[ "$FULL" == false ]]; then
-  BASE="$(resolve_base)"
+  BASE="$(resolve_base)" || exit 2
   [[ -z "$BASE" ]] && FULL=true
 fi
 
