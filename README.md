@@ -100,12 +100,14 @@ Run `bin/setup`, then `bin/ci` using the default Ruby 4.1.0 development toolchai
 
 Ruby 3.2 remains supported by the published gem and the full compatibility suite. The patched development-only SimpleCov requires Ruby 3.3 or newer. To reproduce the Ruby 3.2 CI lane locally, select Ruby 3.2 with your version manager, then run the following commands from the repository root (the `MISE_BIN` setting keeps the scripts on the selected Ruby rather than switching to the repository's default):
 
+Before installation, run `bundle config get without`. Bundler's project-local `without` setting takes precedence over `BUNDLE_WITHOUT`. If a local setting exists, record its current value and either unset just that local setting (`bundle config unset --local without`) or update it to include `coverage` while retaining any other intended exclusions. Ensure coverage is excluded for both installation and test execution; restore your previous local setting after the compatibility run.
+
 ```sh
 BUNDLE_WITHOUT=coverage bundle install
 BUNDLE_WITHOUT=coverage MISE_BIN=/dev/null bin/ci
 ```
 
-Use the same `BUNDLE_WITHOUT=coverage` setting for installation and test execution when opting out of instrumentation on a newer Ruby. With the coverage group enabled, the tests still require SimpleCov; the default newer-Ruby CI lanes retain coverage.
+Use the same exclusion and local-configuration check for installation and test execution when opting out of instrumentation on a newer Ruby. When returning to coverage-enabled development, remove the temporary exclusion and install the full bundle. With the coverage group enabled, the tests still require SimpleCov; the default newer-Ruby CI lanes retain coverage.
 
 `bin/package` builds the gem and verifies that runtime configuration, vendored schemas, Ruby code, and RBS signatures are present. `bin/e2e` installs that artifact into an isolated gem home and proves RuboCop plugin discovery against a Rails-shaped fixture outside the repository load path.
 
