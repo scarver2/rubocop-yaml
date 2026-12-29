@@ -19,11 +19,19 @@ jobs:
         ruby-version:
           - "3.2"
           - "4.0.10"
+          - "4.1.0"
+    env:
+      BUNDLE_WITHOUT: ${{ matrix.ruby-version == '3.2' && 'coverage' || '' }}
     steps:
       - uses: actions/checkout@v5
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
           bundler-cache: true
           ruby-version: ${{ matrix.ruby-version }}
       - run: bin/ci
+      - name: Verify explicit coverage opt-out on Ruby 4.1.0
+        if: matrix.ruby-version == '4.1.0'
+        env:
+          BUNDLE_WITHOUT: coverage
+        run: bin/rspec
 

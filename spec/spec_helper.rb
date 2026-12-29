@@ -1,8 +1,12 @@
 # spec/spec_helper.rb
 # frozen_string_literal: true
 
-require "simplecov"
-SimpleCov.start "rails"
+require "bundler"
+
+if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.3") && !Bundler.settings[:without].include?(:coverage)
+  require "simplecov"
+  SimpleCov.start "rails"
+end
 
 require "rubocop/yaml"
 
