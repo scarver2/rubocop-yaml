@@ -29,4 +29,9 @@ jobs:
           bundler-cache: true
           ruby-version: ${{ matrix.ruby-version }}
       - run: bin/ci
+      - name: Verify explicit coverage opt-out on Ruby 4.1.0
+        if: matrix.ruby-version == '4.1.0'
+        env:
+          BUNDLE_WITHOUT: coverage
+        run: bin/rspec
 
